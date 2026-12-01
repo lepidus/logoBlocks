@@ -21,13 +21,13 @@ class LogoBlocksPlugin extends BlockPlugin
     public function getBlockIds($contextId)
     {
         $ids = $this->getSetting($contextId, 'logoBlocks');
-        $ids = is_array($ids) ? $ids : array();
+        $ids = is_array($ids) ? array_values(array_unique(array_filter($ids, 'is_string'))) : array();
         $order = $this->getSetting($contextId, 'logoBlockOrder');
         if (!is_array($order)) {
             return $ids;
         }
         // Include blocks created since the last ordering at the end.
-        return array_values(array_unique(array_merge(array_intersect($order, $ids), $ids)));
+        return array_values(array_unique(array_merge(array_intersect(array_filter($order, 'is_string'), $ids), $ids)));
     }
 
     /** A scoped copy keeps block identity out of mutable request/global state. */

@@ -15,6 +15,12 @@ check($emptyPlugin->getBlockIds(1) === array(), 'Legacy settings recreated the r
 check($emptyPlugin->forBlock(1, 'indexers') === null, 'Removed default block remains accessible');
 echo "PASS: no default block, title or translations, including legacy settings\n";
 
+$emptyPlugin->settings[1]['logoBlocks'] = array(42, array('bad'), 'valid', 'valid');
+foreach (array(null, array(42, array('bad'), 'foreign', 'valid')) as $order) {
+    $emptyPlugin->settings[1]['logoBlockOrder'] = $order;
+    check($emptyPlugin->getBlockIds(1) === array('valid'), 'Invalid stored block IDs reached a renderer');
+}
+
 $settings = array(1 => array('logoBlocks' => array('existing-block'), 'logoBlock_existing-block_title' => array('en_US' => 'Existing'), 'logoBlock_existing-block_logos' => array('existing' => $logo)),
     2 => array('logoBlock_existing-block_logos' => array('foreign' => $logo)));
 $plugin = new GridTestPlugin();
