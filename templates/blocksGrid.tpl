@@ -26,94 +26,16 @@
 .sponsors-block-switch:disabled { opacity: .6; cursor: wait; }
 .sponsors-block-visibility-error { color: #b21e32; margin: 8px 0 0; }
 
-.sponsors-block-drag-handle { border: 0; background: transparent; padding: 8px; cursor: grab; flex-shrink: 0; }
-.sponsors-block-drag-handle:active { cursor: grabbing; }
-.sponsors-block-drag-handle:focus-visible { outline: 2px solid #006798; border-radius: 4px; }
-.sponsors-block-drag-handle:disabled { cursor: wait; opacity: .5; }
+.sponsors-drag-handle { border: 0; background: transparent; padding: 8px; cursor: grab; flex-shrink: 0; }
+.sponsors-drag-handle:active { cursor: grabbing; }
+.sponsors-drag-handle:focus-visible { outline: 2px solid #006798; border-radius: 4px; }
+.sponsors-drag-handle:disabled { cursor: wait; opacity: .5; }
 .sponsors-block-drag-dots { display: block; width: 8px; height: 14px; background: radial-gradient(circle, #94a3b8 1.2px, transparent 1.5px) 0 0 / 4px 4px; }
-.sponsors-block-order-status { min-height: 1.5em; margin: 8px 0; color: #526477; }
-.sponsors-block-order-status.is-error { color: #b42318; }
+.sponsors-order-status { min-height: 1.5em; margin: 8px 0; color: #526477; }
+.sponsors-order-status.is-error { color: #b42318; }
 .sponsors-sortable-blocks.is-saving .pkp_controllers_linkAction { pointer-events: none; opacity: .5; }
 {/literal}
 </style>
-<script>
-{literal}
-(function ($) {
-	if ($.pkp.controllers.grid.LogoBlocksGridHandler) return;
-	$.pkp.controllers.grid.LogoBlocksGridHandler = function ($grid, options) {
-		this.parent($grid, options);
-		$grid.addClass('sponsors-sortable-blocks');
-		var $focusedHandle = null;
-		var $body = $grid.find('tbody').not('.empty').first();
-		var $messages = $grid.prevAll('.sponsors-block-order-messages').first();
-		var $status = $('<p class="sponsors-block-order-status" role="status" aria-live="polite"></p>').appendTo($grid);
-		var saving = false;
-		var previousRows = [];
-		var rows = function () { return $body.children('.sponsors-block-row').not('.ui-sortable-placeholder'); };
-		var restore = function () {
-			previousRows.forEach(function (row) { $body.append(row); });
-		};
-		var lock = function (value) {
-			saving = value;
-			$grid.toggleClass('is-saving', value).attr('aria-busy', value ? 'true' : 'false');
-			$grid.find('.sponsors-block-drag-handle').prop('disabled', value);
-			if ($body.hasClass('ui-sortable')) $body.sortable(value ? 'disable' : 'enable');
-		};
-		var persist = function () {
-			var ids = rows().map(function () { return $(this).attr('data-block-id'); }).get();
-			lock(true);
-			$status.removeClass('is-error').text($messages.attr('data-saving'));
-			$.ajax({
-				url: options.saveSequenceUrl, type: 'POST', dataType: 'json',
-				data: {data: JSON.stringify(ids), csrfToken: options.csrfToken}
-			}).done(function (response) {
-				if (response && response.status === true) {
-					$status.text($messages.attr('data-saved'));
-				} else {
-					restore();
-					$status.addClass('is-error').text($messages.attr('data-error'));
-				}
-			}).fail(function () {
-				restore();
-				$status.addClass('is-error').text($messages.attr('data-error'));
-			}).always(function () {
-				lock(false);
-				if ($focusedHandle) { $focusedHandle.trigger('focus'); $focusedHandle = null; }
-			});
-		};
-		// Block row actions while a sequence is being saved, including keyboard clicks.
-		$grid[0].addEventListener('click', function (event) {
-			if (saving && $(event.target).closest('.pkp_controllers_linkAction').length) {
-				event.preventDefault(); event.stopImmediatePropagation();
-			}
-		}, true);
-		if ($.fn.sortable) {
-			$body.sortable({
-				placeholder: 'sponsors-sort-placeholder', items: '> .sponsors-block-row', handle: '.sponsors-block-drag-handle',
-				cancel: 'input,textarea,select,option', axis: 'y', tolerance: 'pointer',
-				start: function () { previousRows = rows().get(); },
-				helper: function (event, $row) {
-					$row.children().each(function () { $(this).width($(this).width()); });
-					return $row;
-				},
-				update: persist
-			});
-		}
-		$grid.on('keydown.sponsorsOrder', '.sponsors-block-drag-handle', function (event) {
-			if (saving || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
-			event.preventDefault();
-			var $row = $(this).closest('.sponsors-block-row');
-			var $neighbor = event.key === 'ArrowUp' ? $row.prev('.sponsors-block-row') : $row.next('.sponsors-block-row');
-			if (!$neighbor.length) return;
-			previousRows = rows().get();
-			if (event.key === 'ArrowUp') $row.insertBefore($neighbor); else $row.insertAfter($neighbor);
-			$focusedHandle = $(this);
-			persist();
-		});
-	};
-	$.pkp.classes.Helper.inherits($.pkp.controllers.grid.LogoBlocksGridHandler, $.pkp.controllers.grid.GridHandler);
-})(jQuery);
-{/literal}
-</script>
-<div class="sponsors-block-order-messages" hidden data-saving="{translate|escape key="plugins.block.logoBlocks.orderSaving"}" data-saved="{translate|escape key="plugins.block.logoBlocks.orderSaved"}" data-error="{translate|escape key="plugins.block.logoBlocks.invalidOrder"}"></div>
+<script src="{$baseUrl|escape}/plugins/blocks/logoBlocks/js/sortableGrid.js"></script>
+<div class="sponsors-order-messages" data-grid-class="sponsors-sortable-blocks" hidden data-saving="{translate|escape key="plugins.block.logoBlocks.orderSaving"}" data-saved="{translate|escape key="plugins.block.logoBlocks.orderSaved"}" data-error="{translate|escape key="plugins.block.logoBlocks.invalidOrder"}"></div>
 {include file="controllers/grid/grid.tpl"}
