@@ -24,6 +24,9 @@ msgstr "Ajouter un logo"
 msgid "plugins.block.logoBlocks.logo"
 msgstr "Image du logo"
 
+msgid "plugins.block.logoBlocks.titleTooLong"
+msgstr "Le titre du bloc doit comporter au maximum 200 caractères."
+
 msgid "plugins.block.logoBlocks.requiredName"
 msgstr "Saisissez un titre de 200 caractères maximum."
 

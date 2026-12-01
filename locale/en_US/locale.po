@@ -24,6 +24,9 @@ msgstr "Add logo"
 msgid "plugins.block.logoBlocks.logo"
 msgstr "Logo image"
 
+msgid "plugins.block.logoBlocks.titleTooLong"
+msgstr "The block title must be 200 characters or fewer."
+
 msgid "plugins.block.logoBlocks.requiredName"
 msgstr "Enter a title of up to 200 characters."
 

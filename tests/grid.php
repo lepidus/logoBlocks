@@ -317,6 +317,15 @@ foreach (array('pt_BR' => 'en_US', 'en_US' => 'pt_BR') as $primaryLocale => $tit
 }
 AppLocale::$primaryLocale = 'en_US';
 AppLocale::$locale = 'en_US';
+foreach (array(200, 201) as $length) {
+    $form = new LogoBlocksSettingsForm($plugin, 1, true);
+    $form->initData();
+    $form->setData('title', array('en_US' => str_repeat('á', $length)));
+    check($form->validate(false) === ($length === 200), 'Incorrect block title limit');
+    if ($length === 201) {
+        check($form->getErrorsArray()['title'] === 'plugins.block.logoBlocks.titleTooLong', 'Wrong error for long title');
+    }
+}
 echo "PASS: multilingual titles, legacy data, required current-language title on creation and language fallback\n";
 
 // Render a full page through the bundled Smarty engine. The block registers its

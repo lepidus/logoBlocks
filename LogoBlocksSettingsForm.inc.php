@@ -49,8 +49,10 @@ class LogoBlocksSettingsForm extends Form
         $titles = array();
         foreach ($this->supportedLocales as $locale => $name) {
             $value = is_array($input) && isset($input[$locale]) ? $input[$locale] : '';
-            if (!is_string($value) || mb_strlen(trim($value)) > 200) {
+            if (!is_string($value)) {
                 $this->addError('title', __('plugins.block.logoBlocks.requiredName'));
+            } elseif (mb_strlen(trim($value)) > 200) {
+                $this->addError('title', __('plugins.block.logoBlocks.titleTooLong'));
             }
             $titles[$locale] = is_string($value) ? trim($value) : '';
         }
