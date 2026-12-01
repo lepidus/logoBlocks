@@ -221,6 +221,7 @@ foreach (array('post', 'csrf') as $guard) {
 echo "PASS: URL, image, journal ownership, POST and CSRF validation\n";
 
 $titleForm = new LogoBlocksSettingsForm($plugin, 1);
+$titleForm->initData();
 $titleForm->setData('title', array('en_US' => 'Index to:', 'pt_BR' => 'Indexado em:'));
 $before = $plugin->getLogos(1);
 check($titleForm->validate(false) && $titleForm->execute(), 'Title save failed');
@@ -292,10 +293,12 @@ AppLocale::$locale = 'de_DE';
 check($plugin->getBlockTitle(1) === 'Index to:', 'Missing translation did not fall back to primary locale');
 foreach (array(array('en_US' => ' ', 'pt_BR' => ''), array('fr_CA' => 'Unsupported'), array('en_US' => 'Valid', 'pt_BR' => str_repeat('x', 201)), array('en_US' => array('invalid')), 'not-localized') as $titles) {
     $titleForm = new LogoBlocksSettingsForm($plugin, 1);
+    $titleForm->initData();
     $titleForm->setData('title', $titles);
     check(!$titleForm->validate(false), 'Invalid localized title accepted');
 }
 $titleForm = new LogoBlocksSettingsForm($plugin, 1);
+$titleForm->initData();
 $titleForm->setData('title', array('en_US' => 'Primary', 'pt_BR' => ''));
 check($titleForm->validate(false) && $titleForm->execute(), 'Optional empty translation rejected');
 AppLocale::$locale = 'pt_BR';
@@ -306,10 +309,12 @@ foreach (array('pt_BR' => 'en_US', 'en_US' => 'pt_BR') as $primaryLocale => $tit
     AppLocale::$locale = $titleLocale;
     foreach (array('', '   ', null) as $missingTitle) {
         $titleForm = new LogoBlocksSettingsForm($plugin, 1, true);
+        $titleForm->initData();
         $titleForm->setData('title', array($primaryLocale => 'Primary title', $titleLocale => $missingTitle));
         check(!$titleForm->validate(false), 'New block accepted without a current-language title');
     }
     $titleForm = new LogoBlocksSettingsForm($plugin, 1, true);
+    $titleForm->initData();
     $titleForm->setData('title', array($titleLocale => ' Indexers '));
     check($titleForm->validate(false) && $titleForm->execute(), 'Title outside primary locale rejected');
     AppLocale::$locale = $primaryLocale;

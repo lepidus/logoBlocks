@@ -15,8 +15,6 @@ class LogoBlocksSettingsForm extends Form
         $this->newBlock = $newBlock;
         $this->contextId = $contextId;
         parent::__construct($plugin->getTemplateResource('settingsForm.tpl'));
-        $this->setData('placement', $plugin->getBlockPlacement($contextId));
-        $this->setData('descriptionPlacement', $plugin->getDescriptionPlacement($contextId));
         $this->addCheck(new FormValidatorPost($this));
         $this->addCheck(new FormValidatorCSRF($this));
     }
