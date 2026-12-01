@@ -43,6 +43,7 @@ $(function() {
 </script>
 <form class="pkp_form" id="sponsorsBlockLogoForm" method="post" enctype="multipart/form-data" action="{$logoFormUrl|escape}" data-preview-url="{$logoPreviewUrl|escape}">
 	{csrf}
+	{if !empty($logoRevision)}<input type="hidden" name="logoRevision" value="{$logoRevision|escape}">{/if}
 	{include file="common/formErrors.tpl"}
 	<p class="sponsorsBlockNetworkError pkp_form_error" role="alert" style="display: none;">{translate key="plugins.block.logoBlocks.networkError"}</p>
 	{fbvFormArea id="sponsorsBlockLogoDetails"}

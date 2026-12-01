@@ -42,6 +42,12 @@ msgstr "Seleccione una imagen para el nuevo logo."
 msgid "plugins.block.logoBlocks.gdRequired"
 msgstr "El ajuste de tamaño requiere la extensión GD de PHP en el servidor."
 
+msgid "plugins.block.logoBlocks.settingsWriteError"
+msgstr "No se pudo guardar la configuración del bloque. Compruebe el directorio privado de la revista."
+
+msgid "plugins.block.logoBlocks.logoChanged"
+msgstr "Este logo ha cambiado. Vuelva a abrirlo para editar la versión actual."
+
 msgid "plugins.block.logoBlocks.writeError"
 msgstr "No se pudo guardar el logo. Compruebe los permisos del directorio público de la revista y seleccione la imagen de nuevo."
 

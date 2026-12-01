@@ -316,3 +316,43 @@ try {
     rmdir(Config::$publicDir . '/journals');
     rmdir(Config::$publicDir);
 }
+
+$cached = new GridTestPlugin();
+$cached->pluginPath = dirname(__DIR__);
+$cachedSettings = array();
+$cached->settings = &$cachedSettings;
+$currentSettings = array(1 => array(
+    'logoBlocks' => array('existing-block'),
+    'logoBlock_existing-block_logos' => array('first' => $logo, 'second' => $logo),
+));
+$cachedSettings = $currentSettings;
+unset($cachedSettings[1]['logoBlock_existing-block_logos']['second']);
+$dao = new class ($cached, $currentSettings) {
+    private $plugin;
+    private $settings;
+
+    public function __construct($plugin, $settings)
+    {
+        $this->plugin = $plugin;
+        $this->settings = $settings;
+    }
+
+    public function getPluginSettings($contextId, $pluginName)
+    {
+        $lock = fopen(Config::$filesDir . '/journals/1/logoBlocks.lock', 'r');
+        try {
+            check(!flock($lock, LOCK_EX | LOCK_NB), 'Cached settings were refreshed outside the write lock');
+        } finally {
+            fclose($lock);
+        }
+        $this->plugin->settings = $this->settings;
+    }
+};
+DAORegistry::registerDAO('PluginSettingsDAO', $dao);
+$request->vars = array(
+    'verb' => 'grid', 'gridOp' => 'updateLogo', 'blockId' => 'existing-block', 'logoId' => 'first',
+    'name' => 'Changed', 'logoRevision' => hash('sha256', serialize($logo)),
+);
+check($cached->manage(array(), $request)->getStatus(), 'Concurrent logo edit failed');
+check($cached->getLogos(1)['first']['name'] === 'Changed' && $cached->getLogos(1)['second'] === $logo, 'Concurrent logo was lost');
+echo "PASS: an edit refreshes settings under the journal lock and preserves another logo\n";

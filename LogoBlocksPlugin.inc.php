@@ -127,6 +127,40 @@ class LogoBlocksPlugin extends BlockPlugin
         if (!$request->getContext() || !$this->getEnabled()) {
             return new JSONMessage(false);
         }
+        $operation = $request->getUserVar('gridOp');
+        $writesSettings = in_array($verb, array('deleteBlock', 'setVisibility'), true)
+            || (in_array($verb, array('addBlock', 'editBlock'), true) && $request->getUserVar('save'))
+            || (in_array($verb, array('blocks', 'grid'), true)
+                && in_array($operation, array('saveSequence', 'addGalleryLogo', 'updateLogo', 'deleteLogo'), true));
+        if (!$writesSettings || !$request->isPost() || !$request->checkCSRF()) {
+            return $this->manageBlocks($args, $request, $verb);
+        }
+
+        $contextId = $request->getContext()->getId();
+        import('lib.pkp.classes.file.ContextFileManager');
+        $manager = new ContextFileManager($contextId);
+        $directory = $manager->getBasePath();
+        if (!is_dir($directory) && !$manager->mkdirtree($directory) && !is_dir($directory)) {
+            return new JSONMessage(false, __('plugins.block.logoBlocks.settingsWriteError'));
+        }
+        $lock = fopen($directory . 'logoBlocks.lock', 'c');
+        if (!$lock) {
+            return new JSONMessage(false, __('plugins.block.logoBlocks.settingsWriteError'));
+        }
+        try {
+            if (!flock($lock, LOCK_EX)) {
+                return new JSONMessage(false, __('plugins.block.logoBlocks.settingsWriteError'));
+            }
+            // A request may already have settings cached from before it acquired the lock.
+            DAORegistry::getDAO('PluginSettingsDAO')->getPluginSettings($contextId, $this->getName());
+            return $this->manageBlocks($args, $request, $verb);
+        } finally {
+            fclose($lock);
+        }
+    }
+
+    private function manageBlocks($args, $request, $verb)
+    {
         if ($verb === 'settings' || $verb === 'blocks') {
             $this->import('controllers.grid.LogoBlocksGridHandler');
             $grid = new LogoBlocksGridHandler($this);

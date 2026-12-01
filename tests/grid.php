@@ -51,14 +51,22 @@ class AppLocale
 class Config
 {
     public static $publicDir;
+    public static $filesDir;
     public static function getVar($section, $key)
     {
+        if ($key === 'files_dir') {
+            return self::$filesDir;
+        }
         return $key === 'public_files_dir' ? self::$publicDir : null;
     }
 }
 class Application
 {
     public static $request;
+    public static function getFileDirectories()
+    {
+        return array('context' => '/journals/');
+    }
     public static function get()
     {
         return new self();
@@ -167,6 +175,19 @@ function check($condition, $message)
         throw new RuntimeException($message);
     }
 }
+Config::$filesDir = sys_get_temp_dir() . '/logoBlocks-private-' . bin2hex(random_bytes(8));
+mkdir(Config::$filesDir, 0700);
+$testFilesDir = Config::$filesDir;
+register_shutdown_function(function () use ($testFilesDir) {
+    (new FileManager())->rmtree($testFilesDir);
+});
+import('lib.pkp.classes.file.FileManager');
+import('lib.pkp.classes.db.DAORegistry');
+DAORegistry::registerDAO('PluginSettingsDAO', new class {
+    public function getPluginSettings($contextId, $pluginName)
+    {
+    }
+});
 $request = new GridTestRequest();
 Application::$request = $request;
 $plugin = new GridTestPlugin();
@@ -189,9 +210,12 @@ check(count($row->getActions()) === 2, 'Expected edit and delete actions');
 echo "PASS: native grid, row actions and authorized refresh URLs\n";
 
 $form = new LogoBlocksLogoForm($plugin, 1, 'first');
+$form->initData();
+$staleForm = clone $form;
 $form->setData('name', 'Updated');
 $form->setData('url', 'https://example.org');
 check($form->validate(false) && $form->execute(), 'Metadata edit failed');
+check(!$staleForm->execute() && $staleForm->getErrorsArray()['name'] === 'plugins.block.logoBlocks.logoChanged', 'Stale logo edit overwrote newer data');
 check($plugin->settings[1]['logoBlock_existing-block_logos']['first']['file'] === $logo['file'], 'Metadata edit replaced image');
 check($plugin->settings[1]['logoBlock_existing-block_title'] === 'Index to:', 'Logo edit changed title');
 check($plugin->settings[2]['logoBlock_existing-block_logos']['foreign'] === $logo, 'Logo edit changed another journal');
@@ -244,6 +268,7 @@ try {
     $png = ob_get_clean();
     unset($image);
     $form = new LogoBlocksLogoForm($plugin, 1, 'first');
+    $form->initData();
     $form->setData('name', 'Replaced');
     $form->setData('url', '');
     $property = new ReflectionProperty(LogoBlocksLogoForm::class, 'image');
@@ -420,7 +445,7 @@ $form = new LogoBlocksLogoForm($acronymPlugin, 1, 'legacy');
 $form->initData();
 check($form->getData('acronym') === '', 'Legacy acronym must default to empty');
 foreach (array('  EX  ' => 'EX', '' => '', '0' => '0') as $input => $expected) {
-    $request->vars = array('name' => 'Example name', 'acronym' => (string) $input, 'url' => '');
+    $request->vars = array('logoRevision' => $form->getData('logoRevision'), 'name' => 'Example name', 'acronym' => (string) $input, 'url' => '');
     $form->readInputData();
     check($form->validate(false) && $form->execute(), 'Acronym edit failed');
     $form->initData();

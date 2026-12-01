@@ -42,6 +42,12 @@ msgstr "Sélectionnez une image pour le nouveau logo."
 msgid "plugins.block.logoBlocks.gdRequired"
 msgstr "Le redimensionnement nécessite l’extension GD de PHP sur le serveur."
 
+msgid "plugins.block.logoBlocks.settingsWriteError"
+msgstr "Impossible d’enregistrer les paramètres du bloc. Vérifiez le répertoire privé de la revue."
+
+msgid "plugins.block.logoBlocks.logoChanged"
+msgstr "Ce logo a été modifié. Rouvrez-le pour modifier la version actuelle."
+
 msgid "plugins.block.logoBlocks.writeError"
 msgstr "Impossible d’enregistrer le logo. Vérifiez les permissions du répertoire public de la revue et sélectionnez de nouveau l’image."
 

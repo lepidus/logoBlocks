@@ -42,6 +42,12 @@ msgstr "Select an image for the new logo."
 msgid "plugins.block.logoBlocks.gdRequired"
 msgstr "Resizing requires the PHP GD extension on the server."
 
+msgid "plugins.block.logoBlocks.settingsWriteError"
+msgstr "Unable to save the block settings. Check the journal’s private files directory."
+
+msgid "plugins.block.logoBlocks.logoChanged"
+msgstr "This logo has changed. Reopen it to edit the latest version."
+
 msgid "plugins.block.logoBlocks.writeError"
 msgstr "Unable to save the logo. Check permissions on the journal public directory and select the image again."
 
