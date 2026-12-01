@@ -227,9 +227,14 @@ class LogoBlocksPlugin extends BlockPlugin
     /** Bundled catalog: request parameters can select IDs, never file paths. */
     public function getLogoCatalog()
     {
+        static $catalog;
+        if (isset($catalog)) {
+            return $catalog;
+        }
         $catalog = json_decode(file_get_contents(__DIR__ . '/logos/catalog.json'), true);
         if (!is_array($catalog)) {
-            return array();
+            $catalog = array();
+            return $catalog;
         }
         uasort($catalog, function ($first, $second) {
             return strnatcasecmp($first['name'], $second['name']);
