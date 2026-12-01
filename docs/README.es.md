@@ -99,6 +99,8 @@ El interruptor junto al lápiz está **verde cuando el bloque está activado** y
 
 **Ocultar un bloque o desactivar el plugin no convierte sus archivos en privados.** Las imágenes permanecen en el directorio público y puede acceder a ellas cualquier persona que tenga sus direcciones. Para eliminar un logo y su archivo mediante el plugin, use la eliminación.
 
+OJS 3.3 conserva la configuración y los archivos públicos de los logos al desinstalar el plugin. Para eliminar esos archivos, borre los bloques de cada revista antes de desinstalarlo.
+
 ## Recorte, vista previa y tamaño de las imágenes
 
 Al subir o sustituir una imagen, la vista previa muestra cómo se guardará. **Recortar bordes** está desmarcado inicialmente: márquelo para comprobar el recorte o desmárquelo para volver a la versión sin recorte. Generar la vista previa no guarda el logo; es necesario confirmar el formulario.
