@@ -157,8 +157,8 @@ try {
     $twoFooters = $plugin->displayAboveFooter('<html><body><div class="pkp_structure_footer_wrapper">Footer</div></body></html>', $smarty);
     check(substr_count($twoFooters, '<section id="sponsorsBlockAboveFooter-') === 2, 'Multiple enabled footers not rendered');
     check(substr_count($twoFooters, 'id="sponsorsBlockAboveFooter"') === 1, 'Footer wrapper duplicated');
-    check(substr_count($twoFooters, '<hr ') === 1, 'Footer blocks need one top separator');
-    check(strpos($twoFooters, '<hr ') < strpos($twoFooters, '<section id="sponsorsBlockAboveFooter-'), 'Separator is not above the block group');
+    check(substr_count($twoFooters, '<hr>') === 1, 'Footer blocks need one top separator');
+    check(strpos($twoFooters, '<hr>') < strpos($twoFooters, '<section id="sponsorsBlockAboveFooter-'), 'Separator is not above the block group');
     $savedLogos = $block->getLogos(1);
     check($block->isBlockVisible(1) && $plugin->isBlockVisible(1), 'Blocks should be visible by default');
     $request->vars = array('verb' => 'setVisibility', 'blockId' => $id, 'visible' => '0');
@@ -212,8 +212,9 @@ try {
         preg_match('/<aside>(.*?)<\/aside>/s', $renderedPage, $sidebar);
         check((strpos($sidebar[1], '<img ') !== false) === ($placement !== 'footer'), 'Wrong sidebar placement');
         check((strpos($renderedPage, 'id="sponsorsBlockAboveFooter-' . $id . '"') !== false) === ($placement !== 'sidebar'), 'Wrong footer placement');
+        check(substr_count($renderedPage, 'id="logoBlocksStylesheet"') === 1, 'Public stylesheet missing or duplicated');
         if ($placement === 'footer') {
-            check(strpos($renderedPage, 'filter: grayscale(100%)') !== false, 'Footer-only grayscale missing');
+            check(strpos($renderedPage, 'block_sponsorsBlock_above_footer block_sponsorsBlock_grayscale') !== false, 'Footer-only grayscale missing');
         }
     }
     check($block->getDescriptionPlacement(1) === 'none', 'Description should be hidden by default');

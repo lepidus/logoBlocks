@@ -1,38 +1,4 @@
-<style>
-{literal}
-#sponsorsBlockSettingsForm .sponsors-block-default-note {
-	margin: 0 0 16px;
-	color: #666;
-	font-size: 12px;
-}
-#sponsorsBlockSettingsForm #sponsorsBlockCustomizationArea {
-	margin: 24px 0 0;
-	padding: 16px;
-	border: 1px solid #d5d5d5;
-	border-radius: 3px;
-	background: #fff;
-}
-#sponsorsBlockCustomizationArea > h3 {
-	margin: 0 0 14px;
-	padding: 0 0 8px;
-	border-bottom: 1px solid #e2e2e2;
-	font-size: 14px;
-}
-#sponsorsBlockCustomizationArea > .section {
-	margin-bottom: 12px;
-}
-#sponsorsBlockSettingsForm #sponsorsBlockCustomizationArea > .form_buttons {
-	display: flex;
-	justify-content: flex-end;
-	align-items: center;
-	gap: 8px;
-	margin: 16px 0 0;
-	padding: 10px 0 0;
-	border-top: 1px solid #e2e2e2;
-	background: transparent;
-}
-{/literal}
-</style>
+<link rel="stylesheet" href="{$baseUrl|escape}/plugins/blocks/logoBlocks/css/management.css">
 <script>
 	$(function() {ldelim}
 		$('#sponsorsBlockSettingsForm').pkpHandler('$.pkp.controllers.form.AjaxFormHandler');

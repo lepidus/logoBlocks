@@ -2,14 +2,14 @@
 {assign var=blockData value=$row->getData()}
 <tr id="{$rowId|escape}" class="gridRow sponsors-block-row" data-order-id="{$row->getId()|escape}">
 	<td>
-		<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px;">
-            <span style="display: inline-flex; align-items: center; gap: 12px;">
+		<div>
+            <span>
                 <button type="button" class="sponsors-drag-handle" aria-label="{translate|escape key="plugins.block.logoBlocks.moveBlock"} — {$blockData.title|escape}" title="{translate|escape key="plugins.block.logoBlocks.blockOrderHelp"}">
-                    <span aria-hidden="true" class="sponsors-block-drag-dots"></span>
+                    <span aria-hidden="true" class="sponsors-drag-dots"></span>
                 </button>
                 {$cells[0]}
             </span>
-			<span class="sponsors-block-edit" style="display: inline-flex; align-items: center; gap: 12px;">
+			<span class="sponsors-block-edit">
 				{foreach from=$row->getActions($smarty.const.GRID_ACTION_POSITION_DEFAULT) item=action}
 					{include file="linkAction/linkAction.tpl" action=$action contextId=$rowId anyhtml=true}
 				{/foreach}

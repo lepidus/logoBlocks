@@ -1,0 +1,20 @@
+.block_sponsorsBlock ul { list-style: none; margin: 0; padding: 0; }
+.block_sponsorsBlock img { display: block; width: auto; max-width: 100%; height: auto; max-height: 100px; }
+.block_sponsorsBlock .sponsorsBlockDescription { margin: 8px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+.block_sponsorsBlock_grayscale img { filter: grayscale(100%); }
+.block_sponsorsBlock_grayscale img:hover,
+.block_sponsorsBlock_grayscale a:hover img,
+.block_sponsorsBlock_grayscale a:focus img { filter: grayscale(0%); }
+
+.block_sponsorsBlock_sidebar li { margin: 0 0 20px; padding: 0; }
+.block_sponsorsBlock_sidebar li > div { display: flex; align-items: center; min-height: 50px; }
+.block_sponsorsBlock_sidebar li a { display: block; width: 100%; }
+
+#sponsorsBlockAboveFooter > hr { border: 0; border-top: 1px solid #ddd; margin: 0; }
+.block_sponsorsBlock_above_footer { clear: both; box-sizing: border-box; width: 100%; margin: 0; padding: 0; }
+.block_sponsorsBlock_above_footer .pkp_structure_content { box-sizing: border-box; padding: 20px 30px 30px; }
+.block_sponsorsBlock_above_footer ul { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 30px; }
+.block_sponsorsBlock_above_footer li { margin: 0; padding: 0; min-width: 0; max-width: 100%; }
+.block_sponsorsBlock_above_footer .sponsorsBlockWithDescription { flex: 0 1 240px; width: 240px; }
+.block_sponsorsBlock_above_footer li > div { display: flex; align-items: center; justify-content: center; width: 150px; height: 100px; margin: 0 auto; }
+.block_sponsorsBlock_above_footer li a { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }

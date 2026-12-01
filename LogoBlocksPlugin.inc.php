@@ -359,7 +359,13 @@ class LogoBlocksPlugin extends BlockPlugin
             $block->assignBlock($templateMgr, $request, $context->getId());
             $html .= parent::getContents($templateMgr, $request);
         }
-        return $html;
+        return $html === '' ? '' : $this->getPublicStylesheet($request) . $html;
+    }
+
+    private function getPublicStylesheet($request)
+    {
+        $url = $request->getBaseUrl() . '/' . $this->getPluginPath() . '/css/blocks.css';
+        return '<link rel="stylesheet" id="logoBlocksStylesheet" href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '">';
     }
 
     public function displayAboveFooter($output, $templateMgr)
@@ -385,10 +391,13 @@ class LogoBlocksPlugin extends BlockPlugin
             $block->assignBlock($templateMgr, $request, $context->getId());
             $strip .= $templateMgr->fetch($this->getTemplateResource('aboveFooter.tpl'));
         }
-        $separator = '<hr style="border: 0; border-top: 1px solid #ddd; margin: 0;">';
-        return $strip === '' ? $output : substr_replace(
+        if ($strip === '') {
+            return $output;
+        }
+        $stylesheet = strpos($output, 'id="logoBlocksStylesheet"') === false ? $this->getPublicStylesheet($request) : '';
+        return substr_replace(
             $output,
-            '<div id="sponsorsBlockAboveFooter">' . $separator . $strip . '</div>',
+            $stylesheet . '<div id="sponsorsBlockAboveFooter"><hr>' . $strip . '</div>',
             $match[0][1],
             0
         );

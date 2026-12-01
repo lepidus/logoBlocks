@@ -121,7 +121,7 @@ foreach (array('csrf', 'translate', 'fbvFormButtons') as $tag) {
 $smarty->assign(array('logoFormUrl' => '/manage?gridOp=addGalleryLogo', 'logoCatalog' => $catalog,
     'logoPreviewTemplate' => dirname(__DIR__) . '/templates/logoPreview.tpl',
     'logoPreviewUrl' => '/manage?gridOp=previewLogo', 'crop' => false, 'currentLogoUrl' => '',
-    'logoCatalogUrl' => '/plugins/blocks/sponsors/logos', 'galleryId' => 'doaj', 'description' => 'Descrição <teste>', 'url' => 'https://example.org/journal', 'isError' => false));
+    'baseUrl' => 'https://example.org/ojs', 'logoCatalogUrl' => '/plugins/blocks/sponsors/logos', 'galleryId' => 'doaj', 'description' => 'Descrição <teste>', 'url' => 'https://example.org/journal', 'isError' => false));
 try {
     $html = $smarty->fetch(dirname(__DIR__) . '/templates/logoGallery.tpl');
     check(preg_match('/<input\b[^>]*name="crop"/', $html) === 0 && strpos($html, 'sponsors-preview-result') === false, 'Gallery must not render an extra preview or crop control');

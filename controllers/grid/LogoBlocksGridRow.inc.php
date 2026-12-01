@@ -24,7 +24,7 @@ class LogoBlocksGridRow extends GridRow
                 'modal_edit',
                 true
             ),
-            '<span class="fa fa-pencil" aria-hidden="true" style="color: #777;"></span><span class="pkp_screen_reader">'
+            '<span class="fa fa-pencil" aria-hidden="true"></span><span class="pkp_screen_reader">'
             . htmlspecialchars(__('plugins.block.logoBlocks.editBlock'), ENT_QUOTES, 'UTF-8') . '</span>',
             null,
             __('plugins.block.logoBlocks.editBlock')
@@ -39,7 +39,7 @@ class LogoBlocksGridRow extends GridRow
                 $this->plugin->getManageUrl($request, 'deleteBlock', array('blockId' => $this->getId())),
                 'modal_delete'
             ),
-            '<span class="fa fa-trash" aria-hidden="true" style="color: #777;"></span><span class="pkp_screen_reader">'
+            '<span class="fa fa-trash" aria-hidden="true"></span><span class="pkp_screen_reader">'
             . htmlspecialchars(__('plugins.block.logoBlocks.deleteBlock'), ENT_QUOTES, 'UTF-8') . '</span>',
             null,
             __('plugins.block.logoBlocks.deleteBlock')

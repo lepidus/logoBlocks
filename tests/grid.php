@@ -89,6 +89,10 @@ class GridTestRouter extends PKPComponentRouter
 }
 class GridTestRequest
 {
+    public function getBaseUrl()
+    {
+        return 'https://example.org/ojs';
+    }
     public $vars = array();
     public $post = true;
     public $csrf = true;
