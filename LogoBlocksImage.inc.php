@@ -55,8 +55,18 @@ class LogoBlocksImage
         $hasTransparency = false;
         $trueColor = imageistruecolor($image);
         for ($y = 0; $y < $height; $y++) {
-            for ($x = 0; $x < $width; $x++) {
-                $pixel = imagecolorat($image, $x, $y);
+            $x = 0;
+            $nextPixel = imagecolorat($image, 0, $y);
+            while ($x < $width) {
+                $start = $x;
+                $pixel = $nextPixel;
+                do {
+                    $x++;
+                    if ($x === $width) {
+                        break;
+                    }
+                    $nextPixel = imagecolorat($image, $x, $y);
+                } while ($nextPixel === $pixel);
                 if ($trueColor) {
                     $alpha = ($pixel >> 24) & 127;
                     $red = ($pixel >> 16) & 255;
@@ -74,9 +84,9 @@ class LogoBlocksImage
                 if ($alpha === 127) {
                     continue;
                 }
-                $visibleLeft = min($visibleLeft, $x);
+                $visibleLeft = min($visibleLeft, $start);
                 $visibleTop = min($visibleTop, $y);
-                $visibleRight = max($visibleRight, $x);
+                $visibleRight = max($visibleRight, $x - 1);
                 $visibleBottom = max($visibleBottom, $y);
                 // Ignore pixels close to the detected background, including JPEG noise.
                 if ($background !== null
@@ -85,9 +95,9 @@ class LogoBlocksImage
                     && abs($blue - $background['blue']) <= self::BACKGROUND_TOLERANCE) {
                     continue;
                 }
-                $left = min($left, $x);
+                $left = min($left, $start);
                 $top = min($top, $y);
-                $right = max($right, $x);
+                $right = max($right, $x - 1);
                 $bottom = max($bottom, $y);
             }
         }
