@@ -19,7 +19,7 @@ try {
         imagefill($image, 0, 0, imagecolorallocate($image, 255, 255, 255));
         imagefilledrectangle($image, 100, 50, 500, 180, imagecolorallocate($image, 20, 80, 180));
         call_user_func('image' . $format, $image, $path);
-        imagedestroy($image);
+        unset($image);
         clearstatcache(true, $path);
         $uncropped = getimagesizefromstring(LogoBlocksImage::resize($path, false));
         check($uncropped[0] === 150 && $uncropped[1] === 60, 'Disabled crop changed original proportions');
@@ -36,7 +36,7 @@ try {
             imagefilledrectangle($image, 110, 60, 189, 99, imagecolorallocate($image, 30, 100, 210));
             imagefilledrectangle($image, 70, 120, 229, 179, imagecolorallocate($image, 255, 255, 255));
             call_user_func('image' . $format, $image, $path);
-            imagedestroy($image);
+            unset($image);
             clearstatcache(true, $path);
             $result = LogoBlocksImage::resize($path);
             $size = getimagesizefromstring($result);
@@ -48,7 +48,7 @@ try {
             $text = imagecolorsforindex($decoded, imagecolorat($decoded, 75, 90));
             check($symbol['blue'] > 180 && $symbol['red'] < 60, 'Symbol lost');
             check(min($text['red'], $text['green'], $text['blue']) > 240, 'White text lost');
-            imagedestroy($decoded);
+            unset($decoded);
         }
     }
     echo "PASS: black, red, green, blue and gray backgrounds cropped in PNG/JPEG/GIF; symbol and white text retained\n";
@@ -57,7 +57,7 @@ try {
     imagefill($image, 0, 0, imagecolorallocate($image, 255, 255, 255));
     imagefilledrectangle($image, 0, 0, 99, 99, imagecolorallocate($image, 0, 0, 0));
     imagepng($image, $path);
-    imagedestroy($image);
+    unset($image);
     clearstatcache(true, $path);
     $size = getimagesizefromstring(LogoBlocksImage::resize($path));
     check($size[0] === 150 && $size[1] === 75, 'Ambiguous background cropped');
@@ -74,14 +74,14 @@ try {
         imagefilledrectangle($image, 50, 30, 149, 69, imagecolorallocate($image, 255, 255, 255));
         imagefilledrectangle($image, 80, 40, 120, 60, imagecolorallocate($image, 20, 80, 180));
         call_user_func('image' . $format, $image, $path);
-        imagedestroy($image);
+        unset($image);
         clearstatcache(true, $path);
         $result = LogoBlocksImage::resize($path);
         $size = getimagesizefromstring($result);
         check($size[0] === 150 && $size[1] === 62, $format . ': transparent margins or white artwork cropped incorrectly');
         $decoded = imagecreatefromstring($result);
         check((imagecolorat($decoded, 0, 0) >> 24 & 127) === 127, 'Transparency was lost');
-        imagedestroy($decoded);
+        unset($decoded);
     }
     echo "PASS: transparent PNG/GIF cropped, white artwork and transparency preserved\n";
 
@@ -91,7 +91,7 @@ try {
         imagesavealpha($image, true);
         imagefill($image, 0, 0, imagecolorallocatealpha($image, $background[0], $background[1], $background[2], isset($background[3]) ? $background[3] : 0));
         imagepng($image, $path);
-        imagedestroy($image);
+        unset($image);
         clearstatcache(true, $path);
         $size = getimagesizefromstring(LogoBlocksImage::resize($path));
         check($size[0] === 150 && $size[1] === 75, 'Blank or full-bleed image changed proportions');
@@ -100,7 +100,7 @@ try {
 
     $image = imagecreatetruecolor(30, 15);
     imagepng($image, $path);
-    imagedestroy($image);
+    unset($image);
     clearstatcache(true, $path);
     $size = getimagesizefromstring(LogoBlocksImage::resize($path));
     check($size[0] === 150 && $size[1] === 75, 'Small logo not normalized');
@@ -120,7 +120,7 @@ try {
     echo "PASS: SVG, non-image and oversized input rejected\n";
     $image = imagecreatetruecolor(1, 100);
     imagepng($image, $path);
-    imagedestroy($image);
+    unset($image);
     clearstatcache(true, $path);
     $rejected = false;
     try {

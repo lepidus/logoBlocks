@@ -242,7 +242,7 @@ try {
     ob_start();
     imagepng($image);
     $png = ob_get_clean();
-    imagedestroy($image);
+    unset($image);
     $form = new LogoBlocksLogoForm($plugin, 1, 'first');
     $form->setData('name', 'Replaced');
     $form->setData('url', '');

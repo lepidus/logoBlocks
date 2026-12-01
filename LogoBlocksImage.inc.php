@@ -27,7 +27,6 @@ class LogoBlocksImage
             : array(0, 0, $size[0], $size[1]);
         $outputHeight = max(1, (int) round($height * 150 / $width));
         if ($outputHeight > 3000) {
-            imagedestroy($source);
             throw new RuntimeException('plugins.block.logoBlocks.invalidImage');
         }
         $target = imagecreatetruecolor(150, $outputHeight);
@@ -38,8 +37,6 @@ class LogoBlocksImage
         ob_start();
         imagepng($target);
         $contents = ob_get_clean();
-        imagedestroy($source);
-        imagedestroy($target);
         return $contents;
     }
 
