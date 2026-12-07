@@ -63,6 +63,10 @@ class Config
 class Application
 {
     public static $request;
+    public function getPluginCategories()
+    {
+        return array('blocks');
+    }
     public static function getFileDirectories()
     {
         return array('context' => '/journals/');
