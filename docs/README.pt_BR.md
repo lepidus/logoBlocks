@@ -101,6 +101,8 @@ A pílula ao lado do lápis fica **verde quando o bloco está ativado** e **cinz
 
 **Ocultar um bloco ou desabilitar o plugin não torna seus arquivos privados.** As imagens continuam no diretório público e podem ser acessadas por quem tiver seus endereços. Para remover uma logo e seu arquivo pelo plugin, use a exclusão.
 
+O OJS 3.3 preserva as configurações e os arquivos públicos das logos ao desinstalar o plugin. Para remover esses arquivos, exclua os blocos em cada revista antes da desinstalação.
+
 ## Recorte, prévia e tamanho das imagens
 
 Ao enviar ou substituir uma imagem, a prévia mostra como ela será salva. **Recortar bordas** vem desmarcado: marque para conferir o recorte ou desmarque para voltar à versão sem recorte. Gerar a prévia não salva a logo; é necessário confirmar o formulário.

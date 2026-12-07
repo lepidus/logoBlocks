@@ -1,39 +1,5 @@
-<style>
-{literal}
-.sponsors-logo-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin: 16px 0; }
-.sponsors-gallery-choice { position: relative; cursor: pointer; }
-.sponsors-gallery-choice input { position: absolute; top: 12px; left: 12px; }
-.sponsors-gallery-card { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 36px 12px 16px; border: 2px solid #dfe4e8; border-radius: 8px; background: #fff; }
-.sponsors-gallery-card img { width: 150px; height: 100px; object-fit: contain; }
-.sponsors-gallery-choice input:checked + .sponsors-gallery-card { border-color: #006798; background: #f0f8fc; }
-.sponsors-gallery-choice input:focus + .sponsors-gallery-card { outline: 2px solid #006798; outline-offset: 3px; }
-{/literal}
-</style>
-<script>
-$(function() {ldelim}
-	var $form = $('#sponsorsBlockGalleryForm');
-	$form.pkpHandler('$.pkp.controllers.form.AjaxFormHandler');
-{literal}
-	var $linkArea = $form.find('.sponsors-gallery-link');
-	var $url = $linkArea.find('[name="url"]');
-	var $description = $linkArea.find('[name="description"]');
-	var selectedId = $form.find('[name="galleryId"]:checked').val();
-	var links = Object.create(null);
-	var descriptions = Object.create(null);
-	$linkArea.prop('hidden', !selectedId);
-	$form.on('change', '[name="galleryId"]', function() {
-		if (selectedId) {
-			links[selectedId] = $url.val();
-			descriptions[selectedId] = $description.val();
-		}
-		selectedId = this.value;
-		$url.val(Object.prototype.hasOwnProperty.call(links, selectedId) ? links[selectedId] : '');
-		$description.val(Object.prototype.hasOwnProperty.call(descriptions, selectedId) ? descriptions[selectedId] : '');
-		$linkArea.prop('hidden', false);
-	});
-{/literal}
-{rdelim});
-</script>
+<link rel="stylesheet" href="{$baseUrl|escape}/plugins/blocks/logoBlocks/css/management.css">
+<script src="{$baseUrl|escape}/plugins/blocks/logoBlocks/js/logoGallery.js"></script>
 <form class="pkp_form" id="sponsorsBlockGalleryForm" method="post" action="{$logoFormUrl|escape}">
 	{csrf}
 	{include file="common/formErrors.tpl"}
@@ -52,10 +18,10 @@ $(function() {ldelim}
 	</div>
 	<div class="sponsors-gallery-link" {if !$galleryId}hidden{/if}>
 		<p><label for="sponsorsGalleryUrl">{translate key="plugins.block.logoBlocks.url"}</label></p>
-		<input type="text" inputmode="url" id="sponsorsGalleryUrl" name="url" aria-describedby="sponsorsGalleryHelp" value="{$url|escape}" style="box-sizing: border-box; width: 100%;" placeholder="{translate key="plugins.block.logoBlocks.urlPlaceholder"}">
+		<input type="text" inputmode="url" id="sponsorsGalleryUrl" name="url" aria-describedby="sponsorsGalleryHelp" value="{$url|escape}" placeholder="{translate key="plugins.block.logoBlocks.urlPlaceholder"}">
 		<p id="sponsorsGalleryHelp">{translate key="plugins.block.logoBlocks.galleryHelp"}</p>
 		<p><label for="sponsorsGalleryDescription">{translate key="plugins.block.logoBlocks.logoDescription"}</label></p>
-		<input type="text" id="sponsorsGalleryDescription" name="description" maxlength="100" value="{$description|escape}" style="box-sizing: border-box; width: 100%;">
+		<input type="text" id="sponsorsGalleryDescription" name="description" maxlength="100" value="{$description|escape}">
 	</div>
 	{if $logoCatalog}{fbvFormButtons submitText="common.save"}{/if}
 </form>

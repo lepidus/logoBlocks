@@ -76,7 +76,7 @@ class LogoBlocksLogoGridHandler extends GridHandler
 
     public function getJSHandler()
     {
-        return '$.pkp.controllers.grid.LogoBlocksLogoGridHandler';
+        return '$.pkp.controllers.grid.LogoBlocksGridHandler';
     }
 
     public function saveSequence($args, $request)

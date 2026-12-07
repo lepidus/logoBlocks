@@ -29,6 +29,9 @@ class LogoBlocksLogoForm extends Form
         $this->setData('crop', false);
         $logos = $this->plugin->getLogos($this->contextId);
         $logo = $this->logoId !== null && isset($logos[$this->logoId]) ? $logos[$this->logoId] : array('name' => '', 'url' => '');
+        if ($this->logoId !== null && isset($logos[$this->logoId])) {
+            $this->setData('logoRevision', hash('sha256', serialize($logo)));
+        }
         $this->setData('name', $logo['name']);
         $this->setData('acronym', isset($logo['acronym']) ? $logo['acronym'] : '');
         $this->setData('url', $logo['url']);
@@ -37,7 +40,7 @@ class LogoBlocksLogoForm extends Form
 
     public function readInputData()
     {
-        $this->readUserVars(array('name', 'acronym', 'description', 'url', 'galleryId', 'crop'));
+        $this->readUserVars(array('name', 'acronym', 'description', 'url', 'galleryId', 'crop', 'logoRevision'));
     }
 
     public function validate($callHooks = true)
@@ -152,6 +155,10 @@ class LogoBlocksLogoForm extends Form
         $logos = $this->plugin->getLogos($this->contextId);
         if ($this->logoId !== null && !isset($logos[$this->logoId])) {
             $this->addError('name', __('plugins.block.logoBlocks.notFound'));
+            return false;
+        }
+        if ($this->logoId !== null && $this->getData('logoRevision') !== hash('sha256', serialize($logos[$this->logoId]))) {
+            $this->addError('name', __('plugins.block.logoBlocks.logoChanged'));
             return false;
         }
         import('classes.file.PublicFileManager');

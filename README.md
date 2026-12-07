@@ -99,6 +99,8 @@ The toggle next to the pencil is **green when the block is enabled** and **gray 
 
 **Hiding a block or disabling the plugin does not make its files private.** Images remain in the public directory and can be accessed by anyone with their addresses. To remove a logo and its file through the plugin, delete it.
 
+OJS 3.3 keeps plugin settings and public logos when you uninstall the plugin. To remove these files, delete the blocks in each journal before uninstalling.
+
 ## Cropping, previews, and image sizes
 
 When uploading or replacing an image, the preview shows how it will be saved. **Crop borders** is initially unchecked: select it to check the cropped result or clear it to return to the uncropped version. Generating a preview does not save the logo; you must confirm the form.

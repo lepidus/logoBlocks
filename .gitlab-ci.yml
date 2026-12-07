@@ -6,3 +6,15 @@ include:
     ref: stable-3_3_0
     file:
       - 'templates/groups/pkp_plugin.yml'
+
+plugin_regression_tests:
+  stage: plugin
+  image: $CI_IMAGE_OJS
+  rules:
+    - when: on_success
+  script:
+    - cd /var/www/ojs/plugins/blocks
+    - mkdir -p "$PLUGIN_NAME"
+    - cp -R "$CI_PROJECT_DIR"/. "$PLUGIN_NAME/"
+    - cd "$PLUGIN_NAME"
+    - for test in tests/*.php; do php7.4 "$test" || exit 1; done

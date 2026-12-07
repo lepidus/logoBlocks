@@ -24,6 +24,9 @@ msgstr "Add logo"
 msgid "plugins.block.logoBlocks.logo"
 msgstr "Logo image"
 
+msgid "plugins.block.logoBlocks.titleTooLong"
+msgstr "The block title must be 200 characters or fewer."
+
 msgid "plugins.block.logoBlocks.requiredName"
 msgstr "Enter a title of up to 200 characters."
 
@@ -38,6 +41,12 @@ msgstr "Select an image for the new logo."
 
 msgid "plugins.block.logoBlocks.gdRequired"
 msgstr "Resizing requires the PHP GD extension on the server."
+
+msgid "plugins.block.logoBlocks.settingsWriteError"
+msgstr "Unable to save the block settings. Check the journal’s private files directory."
+
+msgid "plugins.block.logoBlocks.logoChanged"
+msgstr "This logo has changed. Reopen it to edit the latest version."
 
 msgid "plugins.block.logoBlocks.writeError"
 msgstr "Unable to save the logo. Check permissions on the journal public directory and select the image again."

@@ -51,14 +51,26 @@ class AppLocale
 class Config
 {
     public static $publicDir;
+    public static $filesDir;
     public static function getVar($section, $key)
     {
+        if ($key === 'files_dir') {
+            return self::$filesDir;
+        }
         return $key === 'public_files_dir' ? self::$publicDir : null;
     }
 }
 class Application
 {
     public static $request;
+    public function getPluginCategories()
+    {
+        return array('blocks');
+    }
+    public static function getFileDirectories()
+    {
+        return array('context' => '/journals/');
+    }
     public static function get()
     {
         return new self();
@@ -81,6 +93,10 @@ class GridTestRouter extends PKPComponentRouter
 }
 class GridTestRequest
 {
+    public function getBaseUrl()
+    {
+        return 'https://example.org/ojs';
+    }
     public $vars = array();
     public $post = true;
     public $csrf = true;
@@ -167,6 +183,19 @@ function check($condition, $message)
         throw new RuntimeException($message);
     }
 }
+Config::$filesDir = sys_get_temp_dir() . '/logoBlocks-private-' . bin2hex(random_bytes(8));
+mkdir(Config::$filesDir, 0700);
+$testFilesDir = Config::$filesDir;
+register_shutdown_function(function () use ($testFilesDir) {
+    (new FileManager())->rmtree($testFilesDir);
+});
+import('lib.pkp.classes.file.FileManager');
+import('lib.pkp.classes.db.DAORegistry');
+DAORegistry::registerDAO('PluginSettingsDAO', new class () {
+    public function getPluginSettings($contextId, $pluginName)
+    {
+    }
+});
 $request = new GridTestRequest();
 Application::$request = $request;
 $plugin = new GridTestPlugin();
@@ -189,9 +218,12 @@ check(count($row->getActions()) === 2, 'Expected edit and delete actions');
 echo "PASS: native grid, row actions and authorized refresh URLs\n";
 
 $form = new LogoBlocksLogoForm($plugin, 1, 'first');
+$form->initData();
+$staleForm = clone $form;
 $form->setData('name', 'Updated');
 $form->setData('url', 'https://example.org');
 check($form->validate(false) && $form->execute(), 'Metadata edit failed');
+check(!$staleForm->execute() && $staleForm->getErrorsArray()['name'] === 'plugins.block.logoBlocks.logoChanged', 'Stale logo edit overwrote newer data');
 check($plugin->settings[1]['logoBlock_existing-block_logos']['first']['file'] === $logo['file'], 'Metadata edit replaced image');
 check($plugin->settings[1]['logoBlock_existing-block_title'] === 'Index to:', 'Logo edit changed title');
 check($plugin->settings[2]['logoBlock_existing-block_logos']['foreign'] === $logo, 'Logo edit changed another journal');
@@ -221,6 +253,7 @@ foreach (array('post', 'csrf') as $guard) {
 echo "PASS: URL, image, journal ownership, POST and CSRF validation\n";
 
 $titleForm = new LogoBlocksSettingsForm($plugin, 1);
+$titleForm->initData();
 $titleForm->setData('title', array('en_US' => 'Index to:', 'pt_BR' => 'Indexado em:'));
 $before = $plugin->getLogos(1);
 check($titleForm->validate(false) && $titleForm->execute(), 'Title save failed');
@@ -241,8 +274,9 @@ try {
     ob_start();
     imagepng($image);
     $png = ob_get_clean();
-    imagedestroy($image);
+    unset($image);
     $form = new LogoBlocksLogoForm($plugin, 1, 'first');
+    $form->initData();
     $form->setData('name', 'Replaced');
     $form->setData('url', '');
     $property = new ReflectionProperty(LogoBlocksLogoForm::class, 'image');
@@ -292,10 +326,12 @@ AppLocale::$locale = 'de_DE';
 check($plugin->getBlockTitle(1) === 'Index to:', 'Missing translation did not fall back to primary locale');
 foreach (array(array('en_US' => ' ', 'pt_BR' => ''), array('fr_CA' => 'Unsupported'), array('en_US' => 'Valid', 'pt_BR' => str_repeat('x', 201)), array('en_US' => array('invalid')), 'not-localized') as $titles) {
     $titleForm = new LogoBlocksSettingsForm($plugin, 1);
+    $titleForm->initData();
     $titleForm->setData('title', $titles);
     check(!$titleForm->validate(false), 'Invalid localized title accepted');
 }
 $titleForm = new LogoBlocksSettingsForm($plugin, 1);
+$titleForm->initData();
 $titleForm->setData('title', array('en_US' => 'Primary', 'pt_BR' => ''));
 check($titleForm->validate(false) && $titleForm->execute(), 'Optional empty translation rejected');
 AppLocale::$locale = 'pt_BR';
@@ -306,10 +342,12 @@ foreach (array('pt_BR' => 'en_US', 'en_US' => 'pt_BR') as $primaryLocale => $tit
     AppLocale::$locale = $titleLocale;
     foreach (array('', '   ', null) as $missingTitle) {
         $titleForm = new LogoBlocksSettingsForm($plugin, 1, true);
+        $titleForm->initData();
         $titleForm->setData('title', array($primaryLocale => 'Primary title', $titleLocale => $missingTitle));
         check(!$titleForm->validate(false), 'New block accepted without a current-language title');
     }
     $titleForm = new LogoBlocksSettingsForm($plugin, 1, true);
+    $titleForm->initData();
     $titleForm->setData('title', array($titleLocale => ' Indexers '));
     check($titleForm->validate(false) && $titleForm->execute(), 'Title outside primary locale rejected');
     AppLocale::$locale = $primaryLocale;
@@ -317,6 +355,15 @@ foreach (array('pt_BR' => 'en_US', 'en_US' => 'pt_BR') as $primaryLocale => $tit
 }
 AppLocale::$primaryLocale = 'en_US';
 AppLocale::$locale = 'en_US';
+foreach (array(200, 201) as $length) {
+    $form = new LogoBlocksSettingsForm($plugin, 1, true);
+    $form->initData();
+    $form->setData('title', array('en_US' => str_repeat('á', $length)));
+    check($form->validate(false) === ($length === 200), 'Incorrect block title limit');
+    if ($length === 201) {
+        check($form->getErrorsArray()['title'] === 'plugins.block.logoBlocks.titleTooLong', 'Wrong error for long title');
+    }
+}
 echo "PASS: multilingual titles, legacy data, required current-language title on creation and language fallback\n";
 
 // Render a full page through the bundled Smarty engine. The block registers its
@@ -406,7 +453,7 @@ $form = new LogoBlocksLogoForm($acronymPlugin, 1, 'legacy');
 $form->initData();
 check($form->getData('acronym') === '', 'Legacy acronym must default to empty');
 foreach (array('  EX  ' => 'EX', '' => '', '0' => '0') as $input => $expected) {
-    $request->vars = array('name' => 'Example name', 'acronym' => (string) $input, 'url' => '');
+    $request->vars = array('logoRevision' => $form->getData('logoRevision'), 'name' => 'Example name', 'acronym' => (string) $input, 'url' => '');
     $form->readInputData();
     check($form->validate(false) && $form->execute(), 'Acronym edit failed');
     $form->initData();

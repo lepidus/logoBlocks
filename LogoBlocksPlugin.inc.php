@@ -21,13 +21,13 @@ class LogoBlocksPlugin extends BlockPlugin
     public function getBlockIds($contextId)
     {
         $ids = $this->getSetting($contextId, 'logoBlocks');
-        $ids = is_array($ids) ? $ids : array();
+        $ids = is_array($ids) ? array_values(array_unique(array_filter($ids, 'is_string'))) : array();
         $order = $this->getSetting($contextId, 'logoBlockOrder');
         if (!is_array($order)) {
             return $ids;
         }
         // Include blocks created since the last ordering at the end.
-        return array_values(array_unique(array_merge(array_intersect($order, $ids), $ids)));
+        return array_values(array_unique(array_merge(array_intersect(array_filter($order, 'is_string'), $ids), $ids)));
     }
 
     /** A scoped copy keeps block identity out of mutable request/global state. */
@@ -127,6 +127,40 @@ class LogoBlocksPlugin extends BlockPlugin
         if (!$request->getContext() || !$this->getEnabled()) {
             return new JSONMessage(false);
         }
+        $operation = $request->getUserVar('gridOp');
+        $writesSettings = in_array($verb, array('deleteBlock', 'setVisibility'), true)
+            || (in_array($verb, array('addBlock', 'editBlock'), true) && $request->getUserVar('save'))
+            || (in_array($verb, array('blocks', 'grid'), true)
+                && in_array($operation, array('saveSequence', 'addGalleryLogo', 'updateLogo', 'deleteLogo'), true));
+        if (!$writesSettings || !$request->isPost() || !$request->checkCSRF()) {
+            return $this->manageBlocks($args, $request, $verb);
+        }
+
+        $contextId = $request->getContext()->getId();
+        import('lib.pkp.classes.file.ContextFileManager');
+        $manager = new ContextFileManager($contextId);
+        $directory = $manager->getBasePath();
+        if (!is_dir($directory) && !$manager->mkdirtree($directory) && !is_dir($directory)) {
+            return new JSONMessage(false, __('plugins.block.logoBlocks.settingsWriteError'));
+        }
+        $lock = fopen($directory . 'logoBlocks.lock', 'c');
+        if (!$lock) {
+            return new JSONMessage(false, __('plugins.block.logoBlocks.settingsWriteError'));
+        }
+        try {
+            if (!flock($lock, LOCK_EX)) {
+                return new JSONMessage(false, __('plugins.block.logoBlocks.settingsWriteError'));
+            }
+            // A request may already have settings cached from before it acquired the lock.
+            DAORegistry::getDAO('PluginSettingsDAO')->getPluginSettings($contextId, $this->getName());
+            return $this->manageBlocks($args, $request, $verb);
+        } finally {
+            fclose($lock);
+        }
+    }
+
+    private function manageBlocks($args, $request, $verb)
+    {
         if ($verb === 'settings' || $verb === 'blocks') {
             $this->import('controllers.grid.LogoBlocksGridHandler');
             $grid = new LogoBlocksGridHandler($this);
@@ -227,9 +261,14 @@ class LogoBlocksPlugin extends BlockPlugin
     /** Bundled catalog: request parameters can select IDs, never file paths. */
     public function getLogoCatalog()
     {
+        static $catalog;
+        if (isset($catalog)) {
+            return $catalog;
+        }
         $catalog = json_decode(file_get_contents(__DIR__ . '/logos/catalog.json'), true);
         if (!is_array($catalog)) {
-            return array();
+            $catalog = array();
+            return $catalog;
         }
         uasort($catalog, function ($first, $second) {
             return strnatcasecmp($first['name'], $second['name']);
@@ -320,7 +359,13 @@ class LogoBlocksPlugin extends BlockPlugin
             $block->assignBlock($templateMgr, $request, $context->getId());
             $html .= parent::getContents($templateMgr, $request);
         }
-        return $html;
+        return $html === '' ? '' : $this->getPublicStylesheet($request) . $html;
+    }
+
+    private function getPublicStylesheet($request)
+    {
+        $url = $request->getBaseUrl() . '/' . $this->getPluginPath() . '/css/blocks.css';
+        return '<link rel="stylesheet" id="logoBlocksStylesheet" href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '">';
     }
 
     public function displayAboveFooter($output, $templateMgr)
@@ -346,10 +391,13 @@ class LogoBlocksPlugin extends BlockPlugin
             $block->assignBlock($templateMgr, $request, $context->getId());
             $strip .= $templateMgr->fetch($this->getTemplateResource('aboveFooter.tpl'));
         }
-        $separator = '<hr style="border: 0; border-top: 1px solid #ddd; margin: 0;">';
-        return $strip === '' ? $output : substr_replace(
+        if ($strip === '') {
+            return $output;
+        }
+        $stylesheet = strpos($output, 'id="logoBlocksStylesheet"') === false ? $this->getPublicStylesheet($request) : '';
+        return substr_replace(
             $output,
-            '<div id="sponsorsBlockAboveFooter">' . $separator . $strip . '</div>',
+            $stylesheet . '<div id="sponsorsBlockAboveFooter"><hr>' . $strip . '</div>',
             $match[0][1],
             0
         );

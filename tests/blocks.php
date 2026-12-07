@@ -15,6 +15,12 @@ check($emptyPlugin->getBlockIds(1) === array(), 'Legacy settings recreated the r
 check($emptyPlugin->forBlock(1, 'indexers') === null, 'Removed default block remains accessible');
 echo "PASS: no default block, title or translations, including legacy settings\n";
 
+$emptyPlugin->settings[1]['logoBlocks'] = array(42, array('bad'), 'valid', 'valid');
+foreach (array(null, array(42, array('bad'), 'foreign', 'valid')) as $order) {
+    $emptyPlugin->settings[1]['logoBlockOrder'] = $order;
+    check($emptyPlugin->getBlockIds(1) === array('valid'), 'Invalid stored block IDs reached a renderer');
+}
+
 $settings = array(1 => array('logoBlocks' => array('existing-block'), 'logoBlock_existing-block_title' => array('en_US' => 'Existing'), 'logoBlock_existing-block_logos' => array('existing' => $logo)),
     2 => array('logoBlock_existing-block_logos' => array('foreign' => $logo)));
 $plugin = new GridTestPlugin();
@@ -151,8 +157,8 @@ try {
     $twoFooters = $plugin->displayAboveFooter('<html><body><div class="pkp_structure_footer_wrapper">Footer</div></body></html>', $smarty);
     check(substr_count($twoFooters, '<section id="sponsorsBlockAboveFooter-') === 2, 'Multiple enabled footers not rendered');
     check(substr_count($twoFooters, 'id="sponsorsBlockAboveFooter"') === 1, 'Footer wrapper duplicated');
-    check(substr_count($twoFooters, '<hr ') === 1, 'Footer blocks need one top separator');
-    check(strpos($twoFooters, '<hr ') < strpos($twoFooters, '<section id="sponsorsBlockAboveFooter-'), 'Separator is not above the block group');
+    check(substr_count($twoFooters, '<hr>') === 1, 'Footer blocks need one top separator');
+    check(strpos($twoFooters, '<hr>') < strpos($twoFooters, '<section id="sponsorsBlockAboveFooter-'), 'Separator is not above the block group');
     $savedLogos = $block->getLogos(1);
     check($block->isBlockVisible(1) && $plugin->isBlockVisible(1), 'Blocks should be visible by default');
     $request->vars = array('verb' => 'setVisibility', 'blockId' => $id, 'visible' => '0');
@@ -206,8 +212,9 @@ try {
         preg_match('/<aside>(.*?)<\/aside>/s', $renderedPage, $sidebar);
         check((strpos($sidebar[1], '<img ') !== false) === ($placement !== 'footer'), 'Wrong sidebar placement');
         check((strpos($renderedPage, 'id="sponsorsBlockAboveFooter-' . $id . '"') !== false) === ($placement !== 'sidebar'), 'Wrong footer placement');
+        check(substr_count($renderedPage, 'id="logoBlocksStylesheet"') === 1, 'Public stylesheet missing or duplicated');
         if ($placement === 'footer') {
-            check(strpos($renderedPage, 'filter: grayscale(100%)') !== false, 'Footer-only grayscale missing');
+            check(strpos($renderedPage, 'block_sponsorsBlock_above_footer block_sponsorsBlock_grayscale') !== false, 'Footer-only grayscale missing');
         }
     }
     check($block->getDescriptionPlacement(1) === 'none', 'Description should be hidden by default');
@@ -310,3 +317,43 @@ try {
     rmdir(Config::$publicDir . '/journals');
     rmdir(Config::$publicDir);
 }
+
+$cached = new GridTestPlugin();
+$cached->pluginPath = dirname(__DIR__);
+$cachedSettings = array();
+$cached->settings = &$cachedSettings;
+$currentSettings = array(1 => array(
+    'logoBlocks' => array('existing-block'),
+    'logoBlock_existing-block_logos' => array('first' => $logo, 'second' => $logo),
+));
+$cachedSettings = $currentSettings;
+unset($cachedSettings[1]['logoBlock_existing-block_logos']['second']);
+$dao = new class ($cached, $currentSettings) {
+    private $plugin;
+    private $settings;
+
+    public function __construct($plugin, $settings)
+    {
+        $this->plugin = $plugin;
+        $this->settings = $settings;
+    }
+
+    public function getPluginSettings($contextId, $pluginName)
+    {
+        $lock = fopen(Config::$filesDir . '/journals/1/logoBlocks.lock', 'r');
+        try {
+            check(!flock($lock, LOCK_EX | LOCK_NB), 'Cached settings were refreshed outside the write lock');
+        } finally {
+            fclose($lock);
+        }
+        $this->plugin->settings = $this->settings;
+    }
+};
+DAORegistry::registerDAO('PluginSettingsDAO', $dao);
+$request->vars = array(
+    'verb' => 'grid', 'gridOp' => 'updateLogo', 'blockId' => 'existing-block', 'logoId' => 'first',
+    'name' => 'Changed', 'logoRevision' => hash('sha256', serialize($logo)),
+);
+check($cached->manage(array(), $request)->getStatus(), 'Concurrent logo edit failed');
+check($cached->getLogos(1)['first']['name'] === 'Changed' && $cached->getLogos(1)['second'] === $logo, 'Concurrent logo was lost');
+echo "PASS: an edit refreshes settings under the journal lock and preserves another logo\n";
