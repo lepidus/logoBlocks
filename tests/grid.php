@@ -187,7 +187,7 @@ register_shutdown_function(function () use ($testFilesDir) {
 });
 import('lib.pkp.classes.file.FileManager');
 import('lib.pkp.classes.db.DAORegistry');
-DAORegistry::registerDAO('PluginSettingsDAO', new class {
+DAORegistry::registerDAO('PluginSettingsDAO', new class () {
     public function getPluginSettings($contextId, $pluginName)
     {
     }
